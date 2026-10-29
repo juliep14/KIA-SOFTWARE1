@@ -116,5 +116,51 @@ class ModelTest {
         assertEquals(goal1.hashCode(), goal2.hashCode());
         assertTrue(goal1.toString().contains("monthly"));
     }
+    
+    @Test
+    @DisplayName("Debe verificar getters, setters, equals, hashCode y toString de clsVehicle")
+    void testClsVehicle() {
+        clsVehicle v1 = new clsVehicle();
+        v1.setAttVehicleId(1);
+        v1.setAttModel("Sportage 2025");
+        v1.setAttYear(2025);
+        v1.setAttBodyType("SUV");
+        v1.setAttFuelType("gasoline");
+        v1.setAttCategory("standard");
+        v1.setAttLicensePlate("ABC123");
+        v1.setAttMileage(0.0);
+        v1.setAttCondition("new");
+        v1.setAttStatus("available");
+        v1.setAttColor("Blanco Aurora");
+
+        assertEquals(1, v1.getAttVehicleId());
+        assertEquals("Sportage 2025", v1.getAttModel());
+        assertEquals(2025, v1.getAttYear());
+        assertEquals("SUV", v1.getAttBodyType());
+        assertEquals("gasoline", v1.getAttFuelType());
+        assertEquals("standard", v1.getAttCategory());
+        assertEquals("ABC123", v1.getAttLicensePlate());
+        assertEquals(0.0, v1.getAttMileage());
+        assertEquals("new", v1.getAttCondition());
+        assertEquals("available", v1.getAttStatus());
+        assertEquals("Blanco Aurora", v1.getAttColor());
+
+        clsVehicle v2 = new clsVehicle();
+        v2.setAttVehicleId(1);
+        v2.setAttModel("Sportage 2025");
+        v2.setAttYear(2025);
+        v2.setAttBodyType("SUV");
+        v2.setAttFuelType("gasoline");
+        v2.setAttCategory("standard");
+        v2.setAttLicensePlate("ABC123");
+        v2.setAttMileage(0.0);
+        v2.setAttCondition("new");
+        v2.setAttStatus("available");
+        v2.setAttColor("Blanco Aurora");
+
+        assertEquals(v1, v2);
+        assertEquals(v1.hashCode(), v2.hashCode());
+        assertTrue(v1.toString().contains("Sportage 2025"));
+    }
 }
 

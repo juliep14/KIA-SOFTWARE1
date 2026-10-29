@@ -3,9 +3,11 @@ package edu.unicauca.concesionaria.Controller;
 import edu.unicauca.concesionaria.Model.clsCustomer;
 import edu.unicauca.concesionaria.Model.clsEmployee;
 import edu.unicauca.concesionaria.Model.clsSalesGoal;
+import edu.unicauca.concesionaria.Model.clsVehicle;
 import edu.unicauca.concesionaria.Service.CustomerService;
 import edu.unicauca.concesionaria.Service.EmployeeService;
 import edu.unicauca.concesionaria.Service.SalesGoalService;
+import edu.unicauca.concesionaria.Service.VehicleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,6 +33,9 @@ class ClsControllerTest {
 
     @Mock
     private SalesGoalService salesGoalService;
+    
+    @Mock
+    private VehicleService vehicleService;
 
     @InjectMocks
     private clsController controller;
@@ -38,6 +43,7 @@ class ClsControllerTest {
     private clsEmployee mockEmployee;
     private clsCustomer mockCustomer;
     private clsSalesGoal mockSalesGoal;
+    private clsVehicle mockVehicle;
 
     @BeforeEach
     void setUp() {
@@ -65,6 +71,19 @@ class ClsControllerTest {
         mockSalesGoal.setAttStartDate(Date.valueOf("2024-01-01"));
         mockSalesGoal.setAttEndDate(Date.valueOf("2024-01-31"));
         mockSalesGoal.setAttState("active");
+        
+        mockVehicle = new clsVehicle();
+        mockVehicle.setAttVehicleId(1);
+        mockVehicle.setAttModel("Sportage 2025");
+        mockVehicle.setAttYear(2025);
+        mockVehicle.setAttBodyType("SUV");
+        mockVehicle.setAttFuelType("gasoline");
+        mockVehicle.setAttCategory("standard");
+        mockVehicle.setAttLicensePlate("ABC123");
+        mockVehicle.setAttMileage(0.0);
+        mockVehicle.setAttCondition("new");
+        mockVehicle.setAttStatus("available");
+        mockVehicle.setAttColor("Blanco Aurora");
     }
 
     // ==================== SECCIÓN: EMPLOYEE ====================
@@ -226,4 +245,60 @@ class ClsControllerTest {
         assertEquals(expectedSales, actualSales);
         verify(salesGoalService, times(1)).opGetEmployeeTotalSales(employeeId);
     }
+    
+    // ==================== SECCIÓN: VEHICULO ====================
+    @Test
+    @DisplayName("Debe delegar el registro de vehículo al VehicleService")
+    void testOpRegisterVehicle_DelegatesToService() {
+        controller.opRegisterVehicle(1, "Sportage 2025", 2025, "SUV", "gasoline",
+                "standard", "ABC123", 0.0, "new", "Blanco Aurora", "available");
+
+        verify(vehicleService, times(1)).opRegisterVehicle(1, "Sportage 2025", 2025, "SUV", "gasoline",
+                "standard", "ABC123", 0.0, "new", "Blanco Aurora", "available");
+    }
+
+    @Test
+    @DisplayName("Debe delegar la actualización de vehículo al VehicleService")
+    void testOpUpdateVehicle_DelegatesToService() {
+        controller.opUpdateVehicle(1, "Sportage 2025", 2025, "SUV", "gasoline",
+                "standard", "ABC123", 1500.0, "used", "Azul Gravity", "available");
+
+        verify(vehicleService, times(1)).opUpdateVehicle(1, "Sportage 2025", 2025, "SUV", "gasoline",
+                "standard", "ABC123", 1500.0, "used", "Azul Gravity", "available");
+    }
+
+    @Test
+    @DisplayName("Debe delegar el cambio de estado de vehículo al VehicleService")
+    void testOpChangeVehicleStatus_DelegatesToService() {
+        controller.opChangeVehicleStatus(1, "maintenance");
+
+        verify(vehicleService, times(1)).opChangeVehicleStatus(1, "maintenance");
+    }
+
+    @Test
+    @DisplayName("Debe delegar la consulta de vehículo por ID al VehicleService")
+    void testOpGetVehicleById_ReturnsVehicle() {
+        when(vehicleService.opGetVehicleById(1)).thenReturn(mockVehicle);
+
+        clsVehicle result = controller.opGetVehicleById(1);
+
+        assertNotNull(result);
+        assertEquals(1, result.getAttVehicleId());
+        assertEquals("ABC123", result.getAttLicensePlate());
+        verify(vehicleService, times(1)).opGetVehicleById(1);
+    }
+
+    @Test
+    @DisplayName("Debe delegar la lista completa de vehículos al VehicleService")
+    void testOpGetAllVehicles_ReturnsList() {
+        when(vehicleService.opGetAllVehicles()).thenReturn(List.of(mockVehicle));
+
+        List<clsVehicle> result = controller.opGetAllVehicles();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("Sportage 2025", result.get(0).getAttModel());
+        verify(vehicleService, times(1)).opGetAllVehicles();
+    }
+    
 }
