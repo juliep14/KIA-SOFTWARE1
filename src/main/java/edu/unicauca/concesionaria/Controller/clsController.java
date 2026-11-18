@@ -1,6 +1,7 @@
 package edu.unicauca.concesionaria.Controller;
  
 import edu.unicauca.concesionaria.Model.clsCustomer;
+import edu.unicauca.concesionaria.Model.EmployeePermission;
 import edu.unicauca.concesionaria.Model.clsEmployee;
 import edu.unicauca.concesionaria.Model.clsSalesGoal;
 import edu.unicauca.concesionaria.Model.clsVehicle;
@@ -51,6 +52,18 @@ public class clsController {
         return attEmployeeService.opGetAllEmployees();
     }
  
+    public List<EmployeePermission> opGetPermissionsByRole(String prmRole) {
+        return attEmployeeService.opGetPermissionsByRole(prmRole);
+    }
+ 
+    public List<EmployeePermission> opGetPermissions(int prmEmployeeId) {
+        return attEmployeeService.opGetPermissions(prmEmployeeId);
+    }
+ 
+    public boolean opHasPermission(int prmEmployeeId, EmployeePermission prmPermission) {
+        return attEmployeeService.opHasPermission(prmEmployeeId, prmPermission);
+    }
+ 
     // endregion
  
     // region CUSTOMER
@@ -92,7 +105,7 @@ public class clsController {
  
     // endregion
  
-    // region VEHICLE (unidades: HU-02 y HU-03)
+    // region VEHICLE 
  
     public void opRegisterVehicle(Integer prmId, String prmModel, Integer prmYear, String prmBodyType,
                                   String prmFuelType, String prmCategory, String prmLicensePlate,
@@ -101,15 +114,11 @@ public class clsController {
                 prmCategory, prmLicensePlate, prmMileage, prmCondition, prmColor, prmStatus);
     }
  
-    public void opUpdateVehicle(int prmId, String prmModel, Integer prmYear, String prmBodyType,
-                                String prmFuelType, String prmCategory, String prmLicensePlate,
-                                Double prmMileage, String prmCondition, String prmColor, String prmStatus) {
-        attVehicleService.opUpdateVehicle(prmId, prmModel, prmYear, prmBodyType, prmFuelType,
-                prmCategory, prmLicensePlate, prmMileage, prmCondition, prmColor, prmStatus);
-    }
- 
-    public void opChangeVehicleStatus(int prmId, String prmStatus) {
-        attVehicleService.opChangeVehicleStatus(prmId, prmStatus);
+    public void opUpdateVehicle(int prmId, Integer prmYear, String prmModel, String prmBodyType,
+                                String prmLicensePlate, Double prmMileage, String prmColor, 
+                                String prmStatus) {
+        attVehicleService.opUpdateVehicle(prmId, prmModel, prmYear, prmBodyType, 
+                prmLicensePlate, prmMileage, prmColor, prmStatus);
     }
  
     public clsVehicle opGetVehicleById(int prmId) {

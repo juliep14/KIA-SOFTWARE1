@@ -1,6 +1,8 @@
 package edu.unicauca.concesionaria.ui.view.panels;
 
 import edu.unicauca.concesionaria.Controller.clsController;
+import edu.unicauca.concesionaria.Model.EnumOptions;
+import edu.unicauca.concesionaria.Model.enums.PersonState;
 import edu.unicauca.concesionaria.Model.clsCustomer;
 import edu.unicauca.concesionaria.ui.util.TableHelper;
 import edu.unicauca.concesionaria.ui.util.UiKit;
@@ -26,7 +28,7 @@ public class CustomerPanel {
                 TableHelper.col("Nombre", clsCustomer::getAttName),
                 TableHelper.col("Teléfono", clsCustomer::getAttPhone),
                 TableHelper.col("Email", c -> c.getAttEmail() != null ? c.getAttEmail() : ""),
-                TableHelper.col("Estado", clsCustomer::getAttState));
+                TableHelper.col("Estado", c -> EnumOptions.opDisplay(PersonState.class, c.getAttState())));
 
         refreshTable();
     }
@@ -36,16 +38,15 @@ public class CustomerPanel {
         var name = UiKit.field("Nombre (máx. 50)");
         var phone = UiKit.field("Teléfono (10 dígitos, único)");
         var email = UiKit.field("Correo electrónico (opcional)");
-        ComboBox<String> state = new ComboBox<>();
-        state.getItems().addAll("active", "inactive");
-        state.setValue("active");
+        ComboBox<PersonState> state = new ComboBox<>();
+        UiKit.enumCombo(state, PersonState.class, PersonState.ACTIVE);
 
         Runnable clearForm = () -> {
             id.clear();
             name.clear();
             phone.clear();
             email.clear();
-            state.setValue("active");
+            state.setValue(PersonState.ACTIVE);
         };
 
         // Botón: Limpiar
@@ -70,7 +71,7 @@ public class CustomerPanel {
                     UiKit.emptyToNull(name.getText()),
                     UiKit.emptyToNull(phone.getText()),
                     UiKit.emptyToNull(email.getText()), 
-                    "active");            
+                    EnumOptions.opValue(state.getValue()));            
             clearForm.run();
             refreshTable();
         }));
@@ -83,7 +84,7 @@ public class CustomerPanel {
                     UiKit.emptyToNull(name.getText()),
                     UiKit.emptyToNull(phone.getText()),
                     UiKit.emptyToNull(email.getText()),
-                    state.getValue());                      
+                    EnumOptions.opValue(state.getValue()));                      
             clearForm.run();           
             refreshTable(); 
         }));
@@ -99,7 +100,7 @@ public class CustomerPanel {
                         name.setText(customer.getAttName() != null ? customer.getAttName() : "");
                         phone.setText(customer.getAttPhone() != null ? customer.getAttPhone() : "");
                         email.setText(customer.getAttEmail() != null ? customer.getAttEmail() : "");
-                        state.setValue(customer.getAttState());
+                        state.setValue(EnumOptions.opFromValue(PersonState.class, customer.getAttState()));
                     }
                 }
             });

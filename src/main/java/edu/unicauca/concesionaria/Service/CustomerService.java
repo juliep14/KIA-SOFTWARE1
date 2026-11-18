@@ -3,6 +3,8 @@ package edu.unicauca.concesionaria.Service;
 import edu.unicauca.concesionaria.Error.excDatabaseException;
 import edu.unicauca.concesionaria.Error.excDuplicateDataException;
 import edu.unicauca.concesionaria.Error.excNotFoundException;
+import edu.unicauca.concesionaria.Model.EnumOptions;
+import edu.unicauca.concesionaria.Model.enums.PersonState;
 import edu.unicauca.concesionaria.Model.clsCustomer;
 import edu.unicauca.concesionaria.Repository.CustomerRepository;
 import org.springframework.stereotype.Service;
@@ -53,15 +55,22 @@ public class CustomerService {
             clsValidations.opValidateEmail(prmEmail);
         }
 
-        String varState = (prmState != null && !prmState.isBlank()) ? prmState.toLowerCase().trim() : "active";
-        clsValidations.opValidateState(varState);
+        String varPhone = prmPhone.trim();
+        if (attCustomerRepository.opPhoneExists(varPhone)) {
+            throw new excDuplicateDataException("El teléfono ya está registrado para otro cliente");
+        }
+
+        String varStateValue = (prmState != null && !prmState.isBlank())
+                ? prmState : EnumOptions.opValue(PersonState.ACTIVE);
+        clsValidations.opValidateState(varStateValue);
+        PersonState varState = EnumOptions.opFromValue(PersonState.class, varStateValue);
 
         clsCustomer varTemp = new clsCustomer();
         varTemp.setAttCustomerId(prmId);
         varTemp.setAttName(prmName.trim());
         varTemp.setAttEmail(prmEmail == null || prmEmail.isBlank() ? null : prmEmail.toLowerCase().trim());
-        varTemp.setAttPhone(prmPhone.trim());
-        varTemp.setAttState(varState);
+        varTemp.setAttPhone(varPhone);
+        varTemp.setAttState(EnumOptions.opValue(varState));
 
         try {
             attCustomerRepository.opRegisterCustomer(varTemp);
@@ -79,20 +88,28 @@ public class CustomerService {
             throw new excNotFoundException("Cliente no encontrado");
         }
 
-        if (prmName != null && !prmName.isBlank()) 
-            clsValidations.opValidateName(prmName, 3, 50);      
-        if (prmPhone != null && !prmPhone.isBlank()) 
-            clsValidations.opValidatePhone(prmPhone);        
-        if (prmEmail != null && !prmEmail.isBlank()) 
-            clsValidations.opValidateEmail(prmEmail);        
-        if (prmState != null && !prmState.isBlank()) 
-            clsValidations.opValidateState(prmState);      
+        if (prmName != null && !prmName.isBlank())
+            clsValidations.opValidateName(prmName, 3, 50);
+        if (prmPhone != null && !prmPhone.isBlank()) {
+            clsValidations.opValidatePhone(prmPhone);
+            if (attCustomerRepository.opPhoneExistsInOther(prmPhone.trim(), prmId)) {
+                throw new excDuplicateDataException("El teléfono ya está registrado para otro cliente");
+            }
+        }
+        if (prmEmail != null && !prmEmail.isBlank())
+            clsValidations.opValidateEmail(prmEmail);
+        if (prmState != null && !prmState.isBlank())
+            clsValidations.opValidateState(prmState);
 
-        clsCustomer varCustomer = opFetchFromDB(prmId);        
-        varCustomer.setAttName(prmName.trim());
-        varCustomer.setAttPhone(prmPhone.trim());
-        varCustomer.setAttEmail(prmEmail.isBlank() ? null : prmEmail.toLowerCase().trim());
-        varCustomer.setAttState(prmState);
+        clsCustomer varCustomer = opFetchFromDB(prmId);
+        if (prmName != null && !prmName.isBlank())
+            varCustomer.setAttName(prmName.trim());
+        if (prmPhone != null && !prmPhone.isBlank())
+            varCustomer.setAttPhone(prmPhone.trim());
+        if (prmEmail != null)
+            varCustomer.setAttEmail(prmEmail.isBlank() ? null : prmEmail.toLowerCase().trim());
+        if (prmState != null && !prmState.isBlank())
+            varCustomer.setAttState(EnumOptions.opValue(EnumOptions.opFromValue(PersonState.class, prmState)));
 
         try {
             attCustomerRepository.opUpdateCustomer(varCustomer);

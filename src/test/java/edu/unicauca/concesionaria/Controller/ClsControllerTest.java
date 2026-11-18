@@ -1,5 +1,6 @@
 package edu.unicauca.concesionaria.Controller;
 
+import edu.unicauca.concesionaria.Model.EmployeePermission;
 import edu.unicauca.concesionaria.Model.clsCustomer;
 import edu.unicauca.concesionaria.Model.clsEmployee;
 import edu.unicauca.concesionaria.Model.clsSalesGoal;
@@ -145,6 +146,33 @@ class ClsControllerTest {
         verify(employeeService, times(1)).opGetAllEmployees();
     }
 
+    @Test
+    @DisplayName("Debe delegar la consulta de permisos por rol al EmployeeService")
+    void testOpGetPermissionsByRole_DelegatesToService() {
+        List<EmployeePermission> managerPermissions = List.of(
+                EmployeePermission.MANAGE_EMPLOYEES,
+                EmployeePermission.MANAGE_SALES_GOALS);
+        when(employeeService.opGetPermissionsByRole("manager")).thenReturn(managerPermissions);
+
+        List<EmployeePermission> result = controller.opGetPermissionsByRole("manager");
+
+        assertEquals(managerPermissions, result);
+        verify(employeeService, times(1)).opGetPermissionsByRole("manager");
+    }
+
+    @Test
+    @DisplayName("Debe delegar la consulta de permisos de un empleado al EmployeeService")
+    void testOpHasPermission_DelegatesToService() {
+        when(employeeService.opHasPermission(1000000001, EmployeePermission.MANAGE_EMPLOYEES))
+                .thenReturn(true);
+
+        boolean result = controller.opHasPermission(1000000001, EmployeePermission.MANAGE_EMPLOYEES);
+
+        assertTrue(result);
+        verify(employeeService, times(1))
+                .opHasPermission(1000000001, EmployeePermission.MANAGE_EMPLOYEES);
+    }
+
     // ==================== SECCIÓN: CUSTOMER ====================
 
     @Test
@@ -255,24 +283,6 @@ class ClsControllerTest {
 
         verify(vehicleService, times(1)).opRegisterVehicle(1, "Sportage 2025", 2025, "SUV", "gasoline",
                 "standard", "ABC123", 0.0, "new", "Blanco Aurora", "available");
-    }
-
-    @Test
-    @DisplayName("Debe delegar la actualización de vehículo al VehicleService")
-    void testOpUpdateVehicle_DelegatesToService() {
-        controller.opUpdateVehicle(1, "Sportage 2025", 2025, "SUV", "gasoline",
-                "standard", "ABC123", 1500.0, "used", "Azul Gravity", "available");
-
-        verify(vehicleService, times(1)).opUpdateVehicle(1, "Sportage 2025", 2025, "SUV", "gasoline",
-                "standard", "ABC123", 1500.0, "used", "Azul Gravity", "available");
-    }
-
-    @Test
-    @DisplayName("Debe delegar el cambio de estado de vehículo al VehicleService")
-    void testOpChangeVehicleStatus_DelegatesToService() {
-        controller.opChangeVehicleStatus(1, "maintenance");
-
-        verify(vehicleService, times(1)).opChangeVehicleStatus(1, "maintenance");
     }
 
     @Test

@@ -19,13 +19,13 @@ public class CustomerRepository extends BaseRepository {
 
     private static final String SQL_UPDATE = """
             UPDATE TBL_CUSTOMER
-               SET CUS_NAME = ?, CUS_PHONE = ?, CUS_EMAIL = ?
+               SET CUS_NAME = ?, CUS_PHONE = ?, CUS_EMAIL = ?, CUS_STATE = ?
              WHERE CUS_ID = ?
             """;
 
     private static final String SQL_UPDATE_WITH_ID = """
             UPDATE TBL_CUSTOMER
-               SET CUS_ID = ?, CUS_NAME = ?, CUS_PHONE = ?, CUS_EMAIL = ?
+               SET CUS_ID = ?, CUS_NAME = ?, CUS_PHONE = ?, CUS_EMAIL = ?, CUS_STATE = ?
              WHERE CUS_ID = ?
             """;
 
@@ -36,6 +36,12 @@ public class CustomerRepository extends BaseRepository {
             """;
 
     private static final String SQL_EXIST = "SELECT COUNT(*) FROM TBL_CUSTOMER WHERE CUS_ID = ?";
+
+    private static final String SQL_PHONE_EXIST =
+            "SELECT COUNT(*) FROM TBL_CUSTOMER WHERE CUS_PHONE = ?";
+
+    private static final String SQL_PHONE_EXIST_OTHER =
+            "SELECT COUNT(*) FROM TBL_CUSTOMER WHERE CUS_PHONE = ? AND CUS_ID <> ?";
 
     private static final String SQL_BY_ID = """
             SELECT CUS_ID, CUS_NAME, CUS_PHONE, CUS_EMAIL, CUS_STATE
@@ -95,12 +101,14 @@ public class CustomerRepository extends BaseRepository {
                         prmCustomer.getAttName(),
                         prmCustomer.getAttPhone(),
                         prmCustomer.getAttEmail(),
+                        prmCustomer.getAttState(),
                         prmOldId);
             } else {
                 attJdbcTemplate.update(SQL_UPDATE,
                         prmCustomer.getAttName(),
                         prmCustomer.getAttPhone(),
                         prmCustomer.getAttEmail(),
+                        prmCustomer.getAttState(),
                         prmOldId);
             }
         } catch (Exception e) {
@@ -123,6 +131,25 @@ public class CustomerRepository extends BaseRepository {
     public boolean opCustomerExist(int prmId) {
         try {
             Integer varCount = attJdbcTemplate.queryForObject(SQL_EXIST, Integer.class, prmId);
+            return varCount != null && varCount > 0;
+        } catch (Exception e) {
+            throw opWrap(e);
+        }
+    }
+
+    public boolean opPhoneExists(String prmPhone) {
+        try {
+            Integer varCount = attJdbcTemplate.queryForObject(SQL_PHONE_EXIST, Integer.class, prmPhone);
+            return varCount != null && varCount > 0;
+        } catch (Exception e) {
+            throw opWrap(e);
+        }
+    }
+
+    public boolean opPhoneExistsInOther(String prmPhone, int prmCustomerId) {
+        try {
+            Integer varCount = attJdbcTemplate.queryForObject(
+                    SQL_PHONE_EXIST_OTHER, Integer.class, prmPhone, prmCustomerId);
             return varCount != null && varCount > 0;
         } catch (Exception e) {
             throw opWrap(e);

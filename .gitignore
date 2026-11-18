@@ -1,46 +1,78 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-ProyectoBase/
+# --- Archivos de Agentes e Instrucciones de IA ---
+AGENTS.md
 
+# --- Archivos de herramientas de análisis ---
+repomix-output.md
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# --- Maven / Compilación ---
+/target/
+/build/
+/dist/
+*.class
+*.war
+*.ear
+*.nar
+*.hprof
+release.properties
+dependency-reduced-pom.xml
+.mvn/timing.properties
+!.mvn/wrapper/maven-wrapper.jar
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
+# --- JavaFX / Empaquetado ---
+*.jpackage/
+/captain/
+out/
 
-### NetBeans ###
+# --- NetBeans ---
 /nbproject/private/
 /nbbuild/
-/dist/
 /nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-nb-configuration.xml
+/dist/
+.nb-gradle/
 nbactions.xml
-nbactions.xsd
 
-### VS Code ###
+# --- IntelliJ IDEA ---
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# --- Eclipse ---
+.settings/
+.classpath
+.project
+
+# --- Visual Studio Code ---
 .vscode/
 
-# Oracle SQL Developer
-system*
-*.log
-*.tmp
+# --- Archivos del Sistema Operativo ---
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
 
 # Windows
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# --- Logs y Temporales ---
+*.log
+logs/
+hs_err_pid*
+*.tmp
+*.bak
+*.swp
+
+# --- Variables de entorno y credenciales locales ---
+.env
+.env.*
+*.env.local
+*.jks
+*.p12
+*.pem
+*.key

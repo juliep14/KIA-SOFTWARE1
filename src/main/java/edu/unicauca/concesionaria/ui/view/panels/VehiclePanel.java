@@ -1,6 +1,11 @@
 package edu.unicauca.concesionaria.ui.view.panels;
 
 import edu.unicauca.concesionaria.Controller.clsController;
+import edu.unicauca.concesionaria.Model.EnumOptions;
+import edu.unicauca.concesionaria.Model.enums.VehicleCategory;
+import edu.unicauca.concesionaria.Model.enums.VehicleCondition;
+import edu.unicauca.concesionaria.Model.enums.VehicleFuelType;
+import edu.unicauca.concesionaria.Model.enums.VehicleStatus;
 import edu.unicauca.concesionaria.Model.clsVehicle;
 import edu.unicauca.concesionaria.ui.util.TableHelper;
 import edu.unicauca.concesionaria.ui.util.UiKit;
@@ -20,18 +25,19 @@ public class VehiclePanel {
     public VehiclePanel(clsController controller) {
         this.controller = controller;
 
+        // Columnas para la tabla de vehiculos
         table.getColumns().addAll(
                 TableHelper.col("ID", v -> String.valueOf(v.getAttVehicleId())),
                 TableHelper.col("Modelo", clsVehicle::getAttModel),
-                TableHelper.col("Año", v -> v.getAttYear() != null ? String.valueOf(v.getAttYear()) : ""),
+                TableHelper.col("Año", v -> String.valueOf(v.getAttYear())),
                 TableHelper.col("Carrocería", clsVehicle::getAttBodyType),
-                TableHelper.col("Combustible", clsVehicle::getAttFuelType),
-                TableHelper.col("Categoría", clsVehicle::getAttCategory),
+                TableHelper.col("Combustible", v -> EnumOptions.opDisplay(VehicleFuelType.class, v.getAttFuelType())),
+                TableHelper.col("Categoría", v -> EnumOptions.opDisplay(VehicleCategory.class, v.getAttCategory())),
                 TableHelper.col("Placa", clsVehicle::getAttLicensePlate),
-                TableHelper.col("Kilometraje", v -> formatNumber(v.getAttMileage())),
-                TableHelper.col("Condición", clsVehicle::getAttCondition),
+                TableHelper.col("Kilometraje", v -> String.valueOf(v.getAttMileage())),
+                TableHelper.col("Condición", v -> EnumOptions.opDisplay(VehicleCondition.class, v.getAttCondition())),
                 TableHelper.col("Color", v -> v.getAttColor() != null ? v.getAttColor() : ""),
-                TableHelper.col("Estado", clsVehicle::getAttStatus));
+                TableHelper.col("Estado", v -> EnumOptions.opDisplay(VehicleStatus.class, v.getAttStatus())));
 
         refreshTable();
     }
@@ -39,27 +45,23 @@ public class VehiclePanel {
     public VBox getContent() {
         var id = UiKit.field("ID Unidad");
         var model = UiKit.field("Modelo (máx. 25)");
-        var year = UiKit.field("Año (opcional)");
+        var year = UiKit.field("Año");
         var bodyType = UiKit.field("Carrocería (ej. SUV, sedán)");
         var plate = UiKit.field("Placa (6 caracteres, única)");
-        var mileage = UiKit.field("Kilometraje (opcional)");
-        var color = UiKit.field("Color");
+        var mileage = UiKit.field("Kilometraje");
+        var color = UiKit.field("Color (opcional)");
 
-        ComboBox<String> fuel = new ComboBox<>();
-        fuel.getItems().addAll("electric", "gasoline", "hybrid");
-        fuel.setPromptText("Seleccione el combustible");
+        ComboBox<VehicleFuelType> fuel = new ComboBox<>();
+        UiKit.enumCombo(fuel, VehicleFuelType.class, VehicleFuelType.ELECTRIC);
 
-        ComboBox<String> category = new ComboBox<>();
-        category.getItems().addAll("standard", "luxury");
-        category.setPromptText("Seleccione la categoría");
+        ComboBox<VehicleCategory> category = new ComboBox<>();
+        UiKit.enumCombo(category, VehicleCategory.class, VehicleCategory.STANDARD);
 
-        ComboBox<String> condition = new ComboBox<>();
-        condition.getItems().addAll("new", "used");
-        condition.setPromptText("Seleccione la condición");
+        ComboBox<VehicleCondition> condition = new ComboBox<>();
+        UiKit.enumCombo(condition, VehicleCondition.class, VehicleCondition.NEW);
 
-        ComboBox<String> status = new ComboBox<>();
-        status.getItems().addAll("available", "reserved", "sold", "maintenance");
-        status.setValue("available");
+        ComboBox<VehicleStatus> status = new ComboBox<>();
+        UiKit.enumCombo(status, VehicleStatus.class, VehicleStatus.AVAILABLE);
 
         Runnable clearForm = () -> {
             id.clear();
@@ -69,10 +71,10 @@ public class VehiclePanel {
             plate.clear();
             mileage.clear();
             color.clear();
-            fuel.setValue(null);
-            category.setValue(null);
-            condition.setValue(null);
-            status.setValue("available");
+            fuel.setValue(VehicleFuelType.ELECTRIC);
+            category.setValue(VehicleCategory.STANDARD);
+            condition.setValue(VehicleCondition.NEW);
+            status.setValue(VehicleStatus.AVAILABLE);
         };
 
         // Botón: Limpiar
@@ -95,50 +97,37 @@ public class VehiclePanel {
         GridPane.setColumnSpan(clearBtn, 2);
         form.add(clearBtn, 0, 11);
 
-        // Botón: Registrar Unidad (HU-02)
+        // Botón: Registrar Unidad 
         var registerBtn = UiKit.primaryButton("Registrar Unidad");
         registerBtn.setOnAction(e -> UiKit.run(() -> {
             controller.opRegisterVehicle(
-                    parseIntOrNull(id.getText(), "ID Unidad"),
+                    UiKit.parseInt(id.getText(), "ID Unidad"),
                     UiKit.emptyToNull(model.getText()),
-                    parseIntOrNull(year.getText(), "Año"),
+                    UiKit.parseInt(year.getText(), "Año"),
                     UiKit.emptyToNull(bodyType.getText()),
-                    fuel.getValue(),
-                    category.getValue(),
+                    EnumOptions.opValue(fuel.getValue()),
+                    EnumOptions.opValue(category.getValue()),
                     UiKit.emptyToNull(plate.getText()),
-                    parseDoubleOrNull(mileage.getText(), "Kilometraje"),
-                    condition.getValue(),
+                    UiKit.parseDouble(mileage.getText(), "Kilometraje"),
+                    EnumOptions.opValue(condition.getValue()),
                     UiKit.emptyToNull(color.getText()),
-                    status.getValue());
+                    EnumOptions.opValue(status.getValue()));
             clearForm.run();
             refreshTable();
         }));
 
-        // Botón: Actualizar Unidad (HU-03). Los campos vacíos se dejan como estaban.
+        // Botón: Actualizar Unidad 
         var updateBtn = UiKit.primaryButton("Actualizar Unidad");
         updateBtn.setOnAction(e -> UiKit.run(() -> {
             controller.opUpdateVehicle(
-                    UiKit.parseInt(id.getText(), "ID Unidad"),
+                    UiKit.parseInt(id.getText(), "ID Unidad"),                     
+                    UiKit.parseInt(year.getText(), "Año"),
                     UiKit.emptyToNull(model.getText()),
-                    parseIntOrNull(year.getText(), "Año"),
                     UiKit.emptyToNull(bodyType.getText()),
-                    fuel.getValue(),
-                    category.getValue(),
                     UiKit.emptyToNull(plate.getText()),
-                    parseDoubleOrNull(mileage.getText(), "Kilometraje"),
-                    condition.getValue(),
+                    UiKit.parseDouble(mileage.getText(), "Kilometraje"),
                     UiKit.emptyToNull(color.getText()),
-                    status.getValue());
-            clearForm.run();
-            refreshTable();
-        }));
-
-        // Botón: Cambiar estado (HU-03, escenario de cambio de estado)
-        var statusBtn = UiKit.secondaryButton("Cambiar Estado");
-        statusBtn.setOnAction(e -> UiKit.run(() -> {
-            controller.opChangeVehicleStatus(
-                    UiKit.parseInt(id.getText(), "ID Unidad"),
-                    status.getValue());
+                    EnumOptions.opValue(status.getValue()));
             clearForm.run();
             refreshTable();
         }));
@@ -151,16 +140,16 @@ public class VehiclePanel {
                     clsVehicle vehicle = row.getItem();
                     if (vehicle != null) {
                         id.setText(String.valueOf(vehicle.getAttVehicleId()));
-                        model.setText(nullToEmpty(vehicle.getAttModel()));
+                        model.setText(vehicle.getAttModel() != null ? vehicle.getAttModel() : "");
                         year.setText(vehicle.getAttYear() != null ? String.valueOf(vehicle.getAttYear()) : "");
-                        bodyType.setText(nullToEmpty(vehicle.getAttBodyType()));
-                        fuel.setValue(vehicle.getAttFuelType());
-                        category.setValue(vehicle.getAttCategory());
-                        plate.setText(nullToEmpty(vehicle.getAttLicensePlate()));
-                        mileage.setText(formatNumber(vehicle.getAttMileage()));
-                        condition.setValue(vehicle.getAttCondition());
-                        color.setText(nullToEmpty(vehicle.getAttColor()));
-                        status.setValue(vehicle.getAttStatus());
+                        bodyType.setText(vehicle.getAttBodyType() != null ? vehicle.getAttBodyType() : "");
+                        fuel.setValue(EnumOptions.opFromValue(VehicleFuelType.class, vehicle.getAttFuelType()));
+                        category.setValue(EnumOptions.opFromValue(VehicleCategory.class, vehicle.getAttCategory()));
+                        plate.setText(vehicle.getAttLicensePlate() != null ? vehicle.getAttLicensePlate() : "");
+                        mileage.setText(String.valueOf(vehicle.getAttMileage()));
+                        condition.setValue(EnumOptions.opFromValue(VehicleCondition.class, vehicle.getAttCondition()));
+                        color.setText(vehicle.getAttColor() != null ? vehicle.getAttColor() : "");
+                        status.setValue(EnumOptions.opFromValue(VehicleStatus.class, vehicle.getAttStatus()));
                     }
                 }
             });
@@ -174,7 +163,7 @@ public class VehiclePanel {
                 UiKit.title("Gestión de Unidades"),
                 UiKit.muted("Registro de unidades para el inventario y modificación de sus datos (placa, color, combustible, estado, etc.)."),
                 formSection,
-                UiKit.buttonRow(registerBtn, updateBtn, statusBtn),
+                UiKit.buttonRow(registerBtn, updateBtn),
                 table);
 
         table.setPrefHeight(300);
@@ -183,24 +172,5 @@ public class VehiclePanel {
 
     private void refreshTable() {
         TableHelper.setItems(table, controller.opGetAllVehicles());
-    }
-
-    private static Integer parseIntOrNull(String value, String fieldName) {
-        return (value == null || value.isBlank()) ? null : UiKit.parseInt(value, fieldName);
-    }
-
-    private static Double parseDoubleOrNull(String value, String fieldName) {
-        return (value == null || value.isBlank()) ? null : UiKit.parseDouble(value, fieldName);
-    }
-
-    private static String nullToEmpty(String value) {
-        return value != null ? value : "";
-    }
-
-    private static String formatNumber(Double value) {
-        if (value == null) {
-            return "";
-        }
-        return value == Math.rint(value) ? String.valueOf(value.longValue()) : String.valueOf(value);
     }
 }

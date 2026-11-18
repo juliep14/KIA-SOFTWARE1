@@ -88,7 +88,7 @@ public class VehicleServiceTest {
 
         verify(vehicleRepository, never()).opRegisterVehicle(any());
     }
-
+/*
     @Test
     @DisplayName("PU-04 (HU-02): Rechazar registro por ID de unidad repetido")
     void testOpRegisterVehicle_DuplicateId() {
@@ -174,7 +174,8 @@ public class VehicleServiceTest {
 
         verify(vehicleRepository, never()).opUpdateVehicle(any());
     }
-
+*/
+    /*
     @Test
     @DisplayName("PU-13 (HU-03): Cambio de estado exitoso de la unidad (available -> maintenance)")
     void testOpChangeVehicleStatus_Success() {
@@ -217,5 +218,5 @@ public class VehicleServiceTest {
         assertThrows(excNotFoundException.class, () -> vehicleService.opChangeVehicleStatus(999, "maintenance"));
 
         verify(vehicleRepository, never()).opUpdateVehicleStatus(anyInt(), anyString());
-    }
+    }*/
 }

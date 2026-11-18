@@ -4,7 +4,9 @@ import edu.unicauca.concesionaria.Error.excDatabaseException;
 import edu.unicauca.concesionaria.Error.excDuplicateDataException;
 import edu.unicauca.concesionaria.Error.excNotFoundException;
 import edu.unicauca.concesionaria.Error.excValidationException;
+import edu.unicauca.concesionaria.Model.EmployeePermission;
 import edu.unicauca.concesionaria.Model.clsEmployee;
+import edu.unicauca.concesionaria.Model.clsSeller;
 import edu.unicauca.concesionaria.Repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -336,5 +338,95 @@ public class EmployeeServiceTest {
         assertFalse(employeeService.opEmployeeExist(999));
 
         assertThrows(excValidationException.class, () -> employeeService.opEmployeeExist(0));
+    }
+
+    // ==================== UNICIDAD DEL TELÉFONO ====================
+
+    @Test
+    @DisplayName("Debe rechazar el registro si el teléfono ya existe en otro empleado")
+    void testOpRegisterEmployee_DuplicatePhone() {
+        int id = 1000000001;
+        when(employeeRepository.opEmployeeExist(id)).thenReturn(false);
+        when(employeeRepository.opPhoneExists("3001234567")).thenReturn(true);
+
+        assertThrows(excDuplicateDataException.class, () -> employeeService.opRegisterEmployee(
+                id, "Carlos Ruiz", "3001234567", 2500000.0,
+                Date.valueOf("2023-05-15"), "seller", "active"
+        ));
+
+        verify(employeeRepository, never()).opRegisterEmployee(any(clsEmployee.class));
+    }
+
+    @Test
+    @DisplayName("Debe rechazar la actualización si el teléfono ya lo usa otro empleado")
+    void testOpUpdateEmployee_DuplicatePhone() {
+        int id = 1000000001;
+        when(employeeRepository.opEmployeeExist(id)).thenReturn(true);
+        when(employeeRepository.opPhoneExistsInOther("3001234567", id)).thenReturn(true);
+
+        assertThrows(excDuplicateDataException.class, () -> employeeService.opUpdateEmployee(
+                id, "Carlos Ruiz", "3001234567", 2500000.0, "active"
+        ));
+
+        verify(employeeRepository, never()).opUpdateEmployee(any(clsEmployee.class));
+    }
+
+    // ==================== PERMISOS POR ROL ====================
+
+    @Test
+    @DisplayName("Debe devolver los permisos completos del rol manager")
+    void testOpGetPermissionsByRole_Manager() {
+        List<EmployeePermission> permissions = employeeService.opGetPermissionsByRole("manager");
+
+        assertTrue(permissions.contains(EmployeePermission.MANAGE_EMPLOYEES));
+        assertTrue(permissions.contains(EmployeePermission.MANAGE_SALES_GOALS));
+        assertTrue(permissions.contains(EmployeePermission.MANAGE_CUSTOMERS));
+        assertTrue(permissions.contains(EmployeePermission.MANAGE_INVENTORY));
+        assertTrue(permissions.contains(EmployeePermission.REGISTER_SALES));
+        assertTrue(permissions.contains(EmployeePermission.VIEW_REPORTS));
+    }
+
+    @Test
+    @DisplayName("Debe devolver únicamente los permisos del rol seller")
+    void testOpGetPermissionsByRole_Seller() {
+        List<EmployeePermission> permissions = employeeService.opGetPermissionsByRole("seller");
+
+        assertTrue(permissions.contains(EmployeePermission.MANAGE_CUSTOMERS));
+        assertTrue(permissions.contains(EmployeePermission.REGISTER_SALES));
+        assertTrue(permissions.contains(EmployeePermission.VIEW_REPORTS));
+        assertFalse(permissions.contains(EmployeePermission.MANAGE_EMPLOYEES));
+        assertFalse(permissions.contains(EmployeePermission.MANAGE_SALES_GOALS));
+        assertFalse(permissions.contains(EmployeePermission.MANAGE_INVENTORY));
+    }
+
+    @Test
+    @DisplayName("Debe rechazar la consulta de permisos para un rol inválido")
+    void testOpGetPermissionsByRole_InvalidRole() {
+        assertThrows(excValidationException.class,
+                () -> employeeService.opGetPermissionsByRole("supervisor"));
+    }
+
+    @Test
+    @DisplayName("Debe consultar los permisos efectivos de un empleado registrado")
+    void testOpGetPermissions_RegisteredEmployee() {
+        int id = 1000000001;
+        clsSeller seller = new clsSeller();
+        seller.setAttEmployeeId(id);
+        seller.setAttRole(clsEmployee.ROLE_SELLER);
+        when(employeeRepository.opGetEmployeeById(id)).thenReturn(seller);
+
+        List<EmployeePermission> permissions = employeeService.opGetPermissions(id);
+
+        assertTrue(permissions.contains(EmployeePermission.MANAGE_CUSTOMERS));
+        assertTrue(permissions.contains(EmployeePermission.REGISTER_SALES));
+        assertFalse(permissions.contains(EmployeePermission.MANAGE_EMPLOYEES));
+        verify(employeeRepository, times(1)).opGetEmployeeById(id);
+    }
+
+    @Test
+    @DisplayName("Debe validar el permiso nulo al consultar permisos de un empleado")
+    void testOpHasPermission_NullPermission() {
+        assertThrows(excValidationException.class,
+                () -> employeeService.opHasPermission(1000000001, null));
     }
 }

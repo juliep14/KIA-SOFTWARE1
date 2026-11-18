@@ -77,7 +77,7 @@ class CustomerRepositoryTest {
     @Test
     @DisplayName("Debe actualizar un cliente con el mismo ID usando SQL_UPDATE")
     void testOpUpdateCustomer_SameId() {
-        when(jdbcTemplate.update(anyString(), any(), any(), any(), any()))
+        when(jdbcTemplate.update(anyString(), any(), any(), any(), any(), any()))
                 .thenReturn(1);
 
         assertDoesNotThrow(() -> customerRepository.opUpdateCustomer(1, mockCustomer));
@@ -87,6 +87,7 @@ class CustomerRepositoryTest {
                 eq("Ana Gómez"),
                 eq("3109876543"),
                 eq("ana@gmail.com"),
+                eq("active"),
                 eq(1)
         );
     }
@@ -98,7 +99,7 @@ class CustomerRepositoryTest {
 
         when(jdbcTemplate.update(eq("UPDATE TBL_SALE SET CUS_ID = ? WHERE CUS_ID = ?"), eq(2), eq(1)))
                 .thenReturn(1);
-        when(jdbcTemplate.update(anyString(), eq(2), eq("Ana Gómez"), eq("3109876543"), eq("ana@gmail.com"), eq(1)))
+        when(jdbcTemplate.update(anyString(), eq(2), eq("Ana Gómez"), eq("3109876543"), eq("ana@gmail.com"), eq("active"), eq(1)))
                 .thenReturn(1);
 
         assertDoesNotThrow(() -> customerRepository.opUpdateCustomer(1, mockCustomer));
@@ -113,7 +114,7 @@ class CustomerRepositoryTest {
 
         when(jdbcTemplate.update(eq("UPDATE TBL_SALE SET CUS_ID = ? WHERE CUS_ID = ?"), eq(2), eq(1)))
                 .thenThrow(new RuntimeException("Table not found"));
-        when(jdbcTemplate.update(anyString(), eq(2), eq("Ana Gómez"), eq("3109876543"), eq("ana@gmail.com"), eq(1)))
+        when(jdbcTemplate.update(anyString(), eq(2), eq("Ana Gómez"), eq("3109876543"), eq("ana@gmail.com"), eq("active"), eq(1)))
                 .thenReturn(1);
 
         assertDoesNotThrow(() -> customerRepository.opUpdateCustomer(1, mockCustomer));
@@ -122,7 +123,7 @@ class CustomerRepositoryTest {
     @Test
     @DisplayName("Debe delegar opUpdateCustomer(customer) hacia opUpdateCustomer(id, customer)")
     void testOpUpdateCustomer_OverloadDelegation() {
-        when(jdbcTemplate.update(anyString(), any(), any(), any(), any()))
+        when(jdbcTemplate.update(anyString(), any(), any(), any(), any(), any()))
                 .thenReturn(1);
 
         assertDoesNotThrow(() -> customerRepository.opUpdateCustomer(mockCustomer));
@@ -132,6 +133,7 @@ class CustomerRepositoryTest {
                 eq("Ana Gómez"),
                 eq("3109876543"),
                 eq("ana@gmail.com"),
+                eq("active"),
                 eq(1)
         );
     }
@@ -139,7 +141,7 @@ class CustomerRepositoryTest {
     @Test
     @DisplayName("Debe lanzar excDatabaseException si falla la actualización del cliente")
     void testOpUpdateCustomer_ThrowsException() {
-        when(jdbcTemplate.update(anyString(), any(), any(), any(), any()))
+        when(jdbcTemplate.update(anyString(), any(), any(), any(), any(), any()))
                 .thenThrow(new DataAccessException("DB failure") {});
 
         assertThrows(excDatabaseException.class, () -> customerRepository.opUpdateCustomer(mockCustomer));

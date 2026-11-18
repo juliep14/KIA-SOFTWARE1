@@ -1,5 +1,6 @@
 package edu.unicauca.concesionaria.ui.util;
 
+import edu.unicauca.concesionaria.Model.EnumOptions;
 import edu.unicauca.concesionaria.ui.Theme;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -9,6 +10,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 
 import java.sql.Date;
 import java.time.LocalDate;
@@ -50,6 +52,27 @@ public final class UiKit {
         dp.setPromptText(prompt);
         dp.setStyle(inputStyle());
         return dp;
+    }
+
+    /**
+     * Configura un ComboBox para que muestre la etiqueta visible de un enum y
+     * guarde internamente la constante seleccionada.
+     */
+    public static <E extends Enum<E>> void enumCombo(
+            ComboBox<E> prmCombo, Class<E> prmType, E prmDefaultValue) {
+        prmCombo.getItems().setAll(prmType.getEnumConstants());
+        prmCombo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(E prmValue) {
+                return prmValue == null ? "" : prmValue.toString();
+            }
+
+            @Override
+            public E fromString(String prmText) {
+                return EnumOptions.opFromValue(prmType, prmText);
+            }
+        });
+        prmCombo.setValue(prmDefaultValue);
     }
 
     public static Button primaryButton(String text) {
@@ -401,6 +424,16 @@ public final class UiKit {
             return null;
         }
         return Date.valueOf(ld);
+    }
+
+    public static LocalDate toLocalDate(java.util.Date date) {
+        if (date == null) {
+            return null;
+        }
+        if (date instanceof java.sql.Date) {
+            return ((java.sql.Date) date).toLocalDate();
+        }
+        return date.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
     }
 
     public static String requireNonBlank(String value, String fieldName) {

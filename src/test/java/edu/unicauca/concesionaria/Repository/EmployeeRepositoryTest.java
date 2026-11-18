@@ -2,6 +2,8 @@ package edu.unicauca.concesionaria.Repository;
 
 import edu.unicauca.concesionaria.Error.excDatabaseException;
 import edu.unicauca.concesionaria.Model.clsEmployee;
+import edu.unicauca.concesionaria.Model.clsManager;
+import edu.unicauca.concesionaria.Model.clsSeller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -253,5 +255,30 @@ class EmployeeRepositoryTest {
         assertEquals(Date.valueOf("2023-05-15"), result.get(0).getAttHireDate());
         assertEquals("seller", result.get(0).getAttRole());
         assertEquals("active", result.get(0).getAttState());
+    }
+
+    @Test
+    @DisplayName("Debe mapear los roles manager y seller a sus clases especializadas")
+    void testOpRowToEmployee_MapsRoleToSpecializedClass() throws SQLException {
+        ResultSet resultSet = mock(ResultSet.class);
+        when(resultSet.getInt("EMP_ID")).thenReturn(1);
+        when(resultSet.getString("EMP_NAME")).thenReturn("Gerente General");
+        when(resultSet.getString("EMP_PHONE")).thenReturn("3001112233");
+        when(resultSet.getDouble("EMP_SALARY")).thenReturn(5000000.0);
+        when(resultSet.getDate("EMP_HIRE_DATE")).thenReturn(Date.valueOf("2023-01-10"));
+        when(resultSet.getString("EMP_ROLE")).thenReturn("manager");
+        when(resultSet.getString("EMP_STATE")).thenReturn("active");
+
+        doAnswer(invocation -> {
+            RowMapper<clsEmployee> mapper = invocation.getArgument(1);
+            return List.of(mapper.mapRow(resultSet, 1));
+        }).when(jdbcTemplate).query(anyString(), any(RowMapper.class));
+
+        List<clsEmployee> managerResult = employeeRepository.opGetAllEmployees();
+        assertInstanceOf(clsManager.class, managerResult.get(0));
+
+        when(resultSet.getString("EMP_ROLE")).thenReturn("seller");
+        List<clsEmployee> sellerResult = employeeRepository.opGetAllEmployees();
+        assertInstanceOf(clsSeller.class, sellerResult.get(0));
     }
 }

@@ -4,6 +4,10 @@ import edu.unicauca.concesionaria.Error.excDatabaseException;
 import edu.unicauca.concesionaria.Error.excDuplicateDataException;
 import edu.unicauca.concesionaria.Error.excNotFoundException;
 import edu.unicauca.concesionaria.Error.excValidationException;
+import edu.unicauca.concesionaria.Model.EnumOptions;
+import edu.unicauca.concesionaria.Model.enums.PersonState;
+import edu.unicauca.concesionaria.Model.enums.SalesGoalState;
+import edu.unicauca.concesionaria.Model.enums.SalesGoalType;
 import edu.unicauca.concesionaria.Model.clsEmployee;
 import edu.unicauca.concesionaria.Model.clsSalesGoal;
 import edu.unicauca.concesionaria.Repository.SalesGoalRepository;
@@ -77,16 +81,17 @@ public class SalesGoalService {
             return null;
         }
         LocalDate varStart = prmStartDate.toLocalDate();
-        String varType = prmGoalType.toLowerCase().trim();
+        SalesGoalType varType = EnumOptions.opFromValue(SalesGoalType.class, prmGoalType);
+        if (varType == null) {
+            varType = SalesGoalType.MONTHLY;
+        }
         LocalDate varEnd = switch (varType) {
-            case "monthly" ->
+            case MONTHLY ->
                 varStart.plusDays(30);
-            case "quarterly" ->
+            case QUARTERLY ->
                 varStart.plusDays(90);
-            case "yearly" ->
+            case YEARLY ->
                 varStart.plusDays(365);
-            default ->
-                varStart.plusDays(30);
         };
         return Date.valueOf(varEnd);
     }
@@ -94,17 +99,16 @@ public class SalesGoalService {
     public void opRegisterSalesGoal(Integer prmSalesGoalId, int prmEmployeeId,
             String prmGoalType, double prmTargetValue, Date prmStartDate, String prmGoalState) {
 
-        if (prmSalesGoalId != null && prmSalesGoalId > 0) {
-            clsValidations.opValidateId(prmSalesGoalId);
-            if (attSalesGoalRepository.opSalesGoalExist(prmSalesGoalId)) {
-                throw new excDuplicateDataException("Meta de venta ya registrada con ID: " + prmSalesGoalId);
-            }
+        clsValidations.opValidateId(prmSalesGoalId);
+
+        if (prmSalesGoalId != null && attSalesGoalRepository.opSalesGoalExist(prmSalesGoalId)) {
+            throw new excDuplicateDataException("Meta de venta ya registrada con ID: " + prmSalesGoalId);
         }
 
         clsValidations.opValidateId(prmEmployeeId);
         clsEmployee varEmployee = attEmployeeService.opGetEmployeeById(prmEmployeeId);
 
-        if ("inactive".equalsIgnoreCase(varEmployee.getAttState())) {
+        if (EnumOptions.opFromValue(PersonState.class, varEmployee.getAttState()) == PersonState.INACTIVE) {
             throw new excValidationException("No se puede asignar una meta a un empleado inactivo");
         }
 
@@ -120,18 +124,23 @@ public class SalesGoalService {
             throw new excValidationException("Error: Fecha de inicio nula");
         }
 
+        SalesGoalType varGoalType = EnumOptions.opFromValue(SalesGoalType.class, prmGoalType);
+        SalesGoalState varGoalState = EnumOptions.opFromValue(SalesGoalState.class, prmGoalState);
+
         Date varEndDate = opCalculateEndDate(prmStartDate, prmGoalType);
 
         clsSalesGoal varTemp = new clsSalesGoal();
-        if (prmSalesGoalId != null && prmSalesGoalId > 0) {
+
+        if (prmSalesGoalId != null) {
             varTemp.setAttSalesGoalId(prmSalesGoalId);
         }
+       
         varTemp.setAttEmployee(varEmployee);
-        varTemp.setAttGoalType(prmGoalType.toLowerCase().trim());
+        varTemp.setAttGoalType(EnumOptions.opValue(varGoalType));
         varTemp.setAttTargetValue(prmTargetValue);
         varTemp.setAttStartDate(prmStartDate);
         varTemp.setAttEndDate(varEndDate);
-        varTemp.setAttState(prmGoalState);
+        varTemp.setAttState(EnumOptions.opValue(varGoalState));
 
         try {
             attSalesGoalRepository.opRegisterSalesGoal(varTemp);
@@ -139,7 +148,9 @@ public class SalesGoalService {
             throw new excDatabaseException("Error al registrar la meta de venta: ", e);
         }
 
-        opRefreshCache(prmSalesGoalId);
+        if (prmSalesGoalId != null) {
+            opRefreshCache(prmSalesGoalId);
+        }
     }
 
     public void opUpdateSalesGoal(int prmId, Double prmTargetValue, String prmGoalType, Date prmStartDate, String prmGoalState) {
@@ -151,23 +162,24 @@ public class SalesGoalService {
 
         clsSalesGoal varGoal = opFetchFromDB(prmId);
 
-        if ("complete".equalsIgnoreCase(varGoal.getAttState())) {
+        if (EnumOptions.opFromValue(SalesGoalState.class, varGoal.getAttState()) == SalesGoalState.COMPLETE) {
             throw new excValidationException("No se puede modificar una meta ya completada");
-        }        
+        }
 
         clsValidations.opValidateGoalType(prmGoalType);
         clsValidations.opValidateTargetValue(prmTargetValue);
         clsValidations.opValidateSalesGoalState(prmGoalState);
-        
+
         if (prmTargetValue != null) {
             varGoal.setAttTargetValue(prmTargetValue);
-        }       
+        }
         if (prmStartDate != null) {
             clsValidations.opValidateDate(prmStartDate);
             varGoal.setAttStartDate(prmStartDate);
         }
         if (prmGoalType != null && !prmGoalType.isBlank()) {
-            varGoal.setAttGoalType(prmGoalType.toLowerCase().trim());
+            SalesGoalType varGoalType = EnumOptions.opFromValue(SalesGoalType.class, prmGoalType);
+            varGoal.setAttGoalType(EnumOptions.opValue(varGoalType));
         }
         if (varGoal.getAttStartDate() != null && varGoal.getAttGoalType() != null) {
             Date varStartDate = varGoal.getAttStartDate() instanceof Date d
@@ -176,8 +188,8 @@ public class SalesGoalService {
 
             varGoal.setAttEndDate(opCalculateEndDate(varStartDate, varGoal.getAttGoalType()));
         }
-        
-        varGoal.setAttState(prmGoalState);       
+
+        varGoal.setAttState(EnumOptions.opValue(EnumOptions.opFromValue(SalesGoalState.class, prmGoalState)));
         try {
             attSalesGoalRepository.opUpdateSalesGoal(varGoal);
         } catch (excDatabaseException e) {

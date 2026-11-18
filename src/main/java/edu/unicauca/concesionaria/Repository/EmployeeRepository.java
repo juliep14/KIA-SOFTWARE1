@@ -26,6 +26,12 @@ public class EmployeeRepository extends BaseRepository {
 
     private static final String SQL_EXIST = "SELECT COUNT(*) FROM TBL_EMPLOYEE WHERE EMP_ID = ?";
 
+    private static final String SQL_PHONE_EXIST =
+            "SELECT COUNT(*) FROM TBL_EMPLOYEE WHERE EMP_PHONE = ?";
+
+    private static final String SQL_PHONE_EXIST_OTHER =
+            "SELECT COUNT(*) FROM TBL_EMPLOYEE WHERE EMP_PHONE = ? AND EMP_ID <> ?";
+
     private static final String SQL_MANAGER_COUNT = """
             SELECT COUNT(*)
               FROM TBL_EMPLOYEE
@@ -51,7 +57,8 @@ public class EmployeeRepository extends BaseRepository {
     }
 
     private clsEmployee opRowToEmployee(ResultSet prmRs) throws SQLException {
-        clsEmployee varEmployee = new clsEmployee();
+        // El rol almacenado determina la especialización: Gerente o Vendedor.
+        clsEmployee varEmployee = clsEmployee.opCreateByRole(prmRs.getString("EMP_ROLE"));
         varEmployee.setAttEmployeeId(prmRs.getInt("EMP_ID"));
         varEmployee.setAttName(prmRs.getString("EMP_NAME"));
         varEmployee.setAttPhone(prmRs.getString("EMP_PHONE"));
@@ -97,6 +104,25 @@ public class EmployeeRepository extends BaseRepository {
     public boolean opEmployeeExist(int prmId) {
         try {
             Integer varCount = attJdbcTemplate.queryForObject(SQL_EXIST, Integer.class, prmId);
+            return varCount != null && varCount > 0;
+        } catch (Exception e) {
+            throw opWrap(e);
+        }
+    }
+
+    public boolean opPhoneExists(String prmPhone) {
+        try {
+            Integer varCount = attJdbcTemplate.queryForObject(SQL_PHONE_EXIST, Integer.class, prmPhone);
+            return varCount != null && varCount > 0;
+        } catch (Exception e) {
+            throw opWrap(e);
+        }
+    }
+
+    public boolean opPhoneExistsInOther(String prmPhone, int prmEmployeeId) {
+        try {
+            Integer varCount = attJdbcTemplate.queryForObject(
+                    SQL_PHONE_EXIST_OTHER, Integer.class, prmPhone, prmEmployeeId);
             return varCount != null && varCount > 0;
         } catch (Exception e) {
             throw opWrap(e);

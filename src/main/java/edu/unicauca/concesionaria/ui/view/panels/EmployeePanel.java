@@ -1,6 +1,12 @@
 package edu.unicauca.concesionaria.ui.view.panels;
 
 import edu.unicauca.concesionaria.Controller.clsController;
+import edu.unicauca.concesionaria.Model.EmployeePermission;
+import edu.unicauca.concesionaria.Model.enums.EmployeeRole;
+import edu.unicauca.concesionaria.Model.EnumOptions;
+import edu.unicauca.concesionaria.Model.enums.PersonState;
+import edu.unicauca.concesionaria.Model.enums.SalesGoalState;
+import edu.unicauca.concesionaria.Model.enums.SalesGoalType;
 import edu.unicauca.concesionaria.Model.clsEmployee;
 import edu.unicauca.concesionaria.Model.clsSalesGoal;
 import edu.unicauca.concesionaria.ui.util.TableHelper;
@@ -14,6 +20,8 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.stream.Collectors;
 
 public class EmployeePanel {
 
@@ -32,21 +40,21 @@ public class EmployeePanel {
                 TableHelper.col("Teléfono", clsEmployee::getAttPhone),
                 TableHelper.col("Salario", e -> String.valueOf(e.getAttSalary())),
                 TableHelper.col("Contratación", e -> e.getAttHireDate() == null ? "" : String.valueOf(e.getAttHireDate())),
-                TableHelper.col("Rol", clsEmployee::getAttRole),
-                TableHelper.col("Estado", clsEmployee::getAttState));
+                TableHelper.col("Rol", clsEmployee::opGetRoleDisplayName),
+                TableHelper.col("Estado", e -> EnumOptions.opDisplay(PersonState.class, e.getAttState())));
 
         // Columnas para tabla de metas con porcentaje de cumplimiento y monto vendido
         goalTable.getColumns().addAll(
                 TableHelper.col("ID Meta", g -> String.valueOf(g.getAttSalesGoalId())),
                 TableHelper.col("ID Vendedor", g -> g.getAttEmployee() != null ? String.valueOf(g.getAttEmployee().getAttEmployeeId()) : ""),
                 TableHelper.col("Vendedor", g -> g.getAttEmployee() != null && g.getAttEmployee().getAttName() != null ? g.getAttEmployee().getAttName() : ""),
-                TableHelper.col("Tipo", clsSalesGoal::getAttGoalType),
+                TableHelper.col("Tipo", g -> EnumOptions.opDisplay(SalesGoalType.class, g.getAttGoalType())),
                 TableHelper.col("Meta ($)", g -> String.format("%,.2f", g.getAttTargetValue())),
                 TableHelper.col("Total Vendido ($)", g -> String.format("%,.2f", g.getAttAchievedValue())),
                 TableHelper.col("% Cumplimiento", g -> String.format("%.2f%%", g.getAttCompliancePercentage())),
                 TableHelper.col("Fecha Inicio", g -> g.getAttStartDate() != null ? String.valueOf(g.getAttStartDate()) : ""),
                 TableHelper.col("Fecha Fin", g -> g.getAttEndDate() != null ? String.valueOf(g.getAttEndDate()) : ""),
-                TableHelper.col("Estado", clsSalesGoal::getAttState));
+                TableHelper.col("Estado", g -> EnumOptions.opDisplay(SalesGoalState.class, g.getAttState())));
 
         // Cargar datos iniciales
         refreshTable();
@@ -59,12 +67,21 @@ public class EmployeePanel {
         var name = UiKit.field("Nombre (máx. 50)");
         var phone = UiKit.field("Teléfono (10 dígitos, único)");
         var salary = UiKit.field("Salario (NUMBER(8))");
-        ComboBox<String> role = new ComboBox<>();
-        role.getItems().setAll("seller", "manager");
-        role.setValue("seller");
-        ComboBox<String> state = new ComboBox<>();
-        state.getItems().addAll("active", "inactive");
-        state.setValue("active");
+        ComboBox<EmployeeRole> role = new ComboBox<>();
+        UiKit.enumCombo(role, EmployeeRole.class, EmployeeRole.SELLER);
+        var rolePermissions = UiKit.muted("");
+        role.valueProperty().addListener((obs, oldValue, newValue) -> {
+            if (newValue != null) {
+                rolePermissions.setText("Permisos: " + opPermissionSummary(
+                        controller.opGetPermissionsByRole(EnumOptions.opValue(newValue))));
+            } else {
+                rolePermissions.setText("");
+            }
+        });
+        rolePermissions.setText("Permisos: " + opPermissionSummary(
+                controller.opGetPermissionsByRole(EnumOptions.opValue(role.getValue()))));
+        ComboBox<PersonState> state = new ComboBox<>();
+        UiKit.enumCombo(state, PersonState.class, PersonState.ACTIVE);
         var hireDate = UiKit.datePicker("Fecha contratación");
 
         Runnable clearForm = () -> {
@@ -72,8 +89,8 @@ public class EmployeePanel {
             name.clear();
             phone.clear();
             salary.clear();
-            role.setValue("seller");
-            state.setValue("active");
+            role.setValue(EmployeeRole.SELLER);
+            state.setValue(PersonState.ACTIVE);
             hireDate.setValue(null);
         };
 
@@ -89,9 +106,10 @@ public class EmployeePanel {
         UiKit.addFormRow(form, 4, "Rol", role);
         UiKit.addFormRow(form, 5, "Estado", state);
         UiKit.addFormRow(form, 6, "Contratación", hireDate);
+        UiKit.addFormRow(form, 7, "Permisos del rol", rolePermissions);
 
         GridPane.setColumnSpan(clearBtn, 2);
-        form.add(clearBtn, 0, 7);
+        form.add(clearBtn, 0, 8);
 
         // Botón: Registrar Empleado
         var registerBtn = UiKit.primaryButton("Registrar Empleado");
@@ -102,8 +120,8 @@ public class EmployeePanel {
                     UiKit.requireNonBlank(phone.getText(), "Teléfono"),
                     UiKit.parseDouble(salary.getText(), "Salario"),
                     UiKit.toSqlDate(hireDate),
-                    role.getValue(),
-                    "active");
+                    EnumOptions.opValue(role.getValue()),
+                    EnumOptions.opValue(state.getValue()));
             clearForm.run();
             refreshTable();
         }));
@@ -116,7 +134,7 @@ public class EmployeePanel {
                     UiKit.emptyToNull(name.getText()),
                     UiKit.emptyToNull(phone.getText()),
                     UiKit.parseDouble(salary.getText(), "Salario"),
-                    state.getValue());
+                    EnumOptions.opValue(state.getValue()));
             clearForm.run();
             refreshTable();
         }));
@@ -133,12 +151,14 @@ public class EmployeePanel {
                         + "Teléfono: %s\n"
                         + "Salario: $%,.2f\n"
                         + "Rol: %s\n"
+                        + "Permisos: %s\n"
                         + "Fecha de contratación: %s\n",
                         idVal,
                         varEmployee.getAttName(),
                         varEmployee.getAttPhone(),
                         varEmployee.getAttSalary(),
-                        varEmployee.getAttRole(),
+                        varEmployee.opGetRoleDisplayName(),
+                        varEmployee.opGetPermissionsSummary(),
                         (varEmployee.getAttHireDate() != null)
                         ? varEmployee.getAttHireDate().toString()
                         : "Error al obtener fecha"));
@@ -150,23 +170,21 @@ public class EmployeePanel {
         // region FORMULARIO META DE VENTAS
         var goalId = UiKit.field("ID meta");
         var goalEmpId = UiKit.field("ID vendedor");
-        ComboBox<String> goalType = new ComboBox<>();
-        goalType.getItems().addAll("monthly", "quarterly", "yearly");
-        goalType.setValue("monthly");
+        ComboBox<SalesGoalType> goalType = new ComboBox<>();
+        UiKit.enumCombo(goalType, SalesGoalType.class, SalesGoalType.MONTHLY);
         var goalTarget = UiKit.field("Valor objetivo ($)");
         var goalStartDate = UiKit.datePicker("Fecha inicio");
         goalStartDate.setValue(LocalDate.now());
-        ComboBox<String> goalState = new ComboBox<>();
-        goalState.getItems().addAll("active", "inactive", "complete");
-        goalState.setValue("active");
+        ComboBox<SalesGoalState> goalState = new ComboBox<>();
+        UiKit.enumCombo(goalState, SalesGoalState.class, SalesGoalState.ACTIVE);
 
         Runnable clearGoalForm = () -> {
             goalId.clear();
             goalEmpId.clear();
-            goalType.setValue("monthly");
+            goalType.setValue(SalesGoalType.MONTHLY);
             goalTarget.clear();
             goalStartDate.setValue(LocalDate.now());
-            goalState.setValue("active");
+            goalState.setValue(SalesGoalState.ACTIVE);
         };
 
         // Botón: Limpiar
@@ -190,10 +208,10 @@ public class EmployeePanel {
             controller.opRegisterSalesGoal(
                     UiKit.parseInt(goalId.getText(), "ID meta"),
                     UiKit.parseInt(goalEmpId.getText(), "ID vendedor"),
-                    goalType.getValue(),
+                    EnumOptions.opValue(goalType.getValue()),
                     UiKit.parseDouble(goalTarget.getText(), "Valor objetivo"),
                     UiKit.toSqlDate(goalStartDate),
-                    "active");
+                    EnumOptions.opValue(goalState.getValue()));
             refreshGoalTable();
             clearGoalForm.run();
         }));
@@ -204,9 +222,9 @@ public class EmployeePanel {
             controller.opUpdateSalesGoal(
                     UiKit.parseInt(goalId.getText(), "ID meta"),
                     UiKit.parseDouble(goalTarget.getText(), "Valor objetivo"),
-                    goalType.getValue(),
+                    EnumOptions.opValue(goalType.getValue()),
                     UiKit.toSqlDate(goalStartDate),
-                    goalState.getValue());
+                    EnumOptions.opValue(goalState.getValue()));
             refreshGoalTable();
             clearGoalForm.run();
         }));
@@ -225,21 +243,11 @@ public class EmployeePanel {
                         name.setText(emp.getAttName() != null ? emp.getAttName() : "");
                         phone.setText(emp.getAttPhone() != null ? emp.getAttPhone() : "");
                         salary.setText(String.valueOf(emp.getAttSalary()));
-                        role.setValue(emp.getAttRole());
-                        state.setValue(emp.getAttState());
+                        role.setValue(EnumOptions.opFromValue(EmployeeRole.class, emp.getAttRole()));
+                        rolePermissions.setText("Permisos: " + opPermissionSummary(emp.opGetPermissions()));
+                        state.setValue(EnumOptions.opFromValue(PersonState.class, emp.getAttState()));
 
-                        if (emp.getAttHireDate() != null) {
-                            java.util.Date d = emp.getAttHireDate();
-                            if (d instanceof java.sql.Date) {
-                                hireDate.setValue(((java.sql.Date) d).toLocalDate());
-                            } else {
-                                hireDate.setValue(d.toInstant()
-                                        .atZone(java.time.ZoneId.systemDefault())
-                                        .toLocalDate());
-                            }
-                        } else {
-                            hireDate.setValue(null);
-                        }
+                        hireDate.setValue(UiKit.toLocalDate(emp.getAttHireDate()));
 
                         // Vincular automáticamente el vendedor seleccionado al formulario de metas.
                         goalEmpId.setText(String.valueOf(emp.getAttEmployeeId()));
@@ -262,19 +270,12 @@ public class EmployeePanel {
                             goalEmpId.setText(String.valueOf(g.getAttEmployee().getAttEmployeeId()));
                         }
                         if (g.getAttGoalType() != null) {
-                            goalType.setValue(g.getAttGoalType().toLowerCase().trim());
+                            goalType.setValue(EnumOptions.opFromValue(SalesGoalType.class, g.getAttGoalType()));
                         }
                         goalTarget.setText(String.valueOf(g.getAttTargetValue()));
-                        if (g.getAttStartDate() != null) {
-                            java.util.Date d = g.getAttStartDate();
-                            if (d instanceof java.sql.Date) {
-                                goalStartDate.setValue(((java.sql.Date) d).toLocalDate());
-                            } else {
-                                goalStartDate.setValue(d.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
-                            }
-                        }
+                        goalStartDate.setValue(UiKit.toLocalDate(g.getAttStartDate()));
                         if (g.getAttState() != null) {
-                            goalState.setValue(g.getAttState().toLowerCase().trim());
+                            goalState.setValue(EnumOptions.opFromValue(SalesGoalState.class, g.getAttState()));
                         }
                     }
                 }
@@ -293,7 +294,7 @@ public class EmployeePanel {
 
         VBox box = UiKit.panelVBox(
                 UiKit.title("Gestión de Empleados"),
-                UiKit.muted("Rol manager/seller (un solo manager). Teléfono único."),
+                UiKit.muted("Roles Gerente/Vendedor (un solo gerente). Teléfono único."),
                 empFormSection,
                 UiKit.buttonRow(registerBtn, updateBtn, searchBtn),
                 table,
@@ -305,6 +306,16 @@ public class EmployeePanel {
                 goalTable);
 
         return box;
+    }
+
+    private static String opPermissionSummary(Collection<EmployeePermission> prmPermissions) {
+        if (prmPermissions == null || prmPermissions.isEmpty()) {
+            return "Sin permisos";
+        }
+        return prmPermissions.stream()
+                .map(EmployeePermission::getAttDescription)
+                .sorted()
+                .collect(Collectors.joining(", "));
     }
 
     private void refreshTable() {

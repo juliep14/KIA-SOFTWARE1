@@ -285,5 +285,35 @@ public class CustomerServiceTest {
 
         assertThrows(excDatabaseException.class, () -> customerService.opGetAllCustomers());
     }
+
+    // ==================== UNICIDAD DEL TELÉFONO ====================
+
+    @Test
+    @DisplayName("Debe rechazar el registro si el teléfono ya existe en otro cliente")
+    void testOpRegisterCustomer_DuplicatePhone() {
+        int id = 1;
+        when(customerRepository.opCustomerExist(id)).thenReturn(false);
+        when(customerRepository.opPhoneExists("3109876543")).thenReturn(true);
+
+        assertThrows(excDuplicateDataException.class, () -> customerService.opRegisterCustomer(
+                id, "Ana Gómez", "ana@gmail.com", "3109876543", "active"
+        ));
+
+        verify(customerRepository, never()).opRegisterCustomer(any(clsCustomer.class));
+    }
+
+    @Test
+    @DisplayName("Debe rechazar la actualización si el teléfono ya lo usa otro cliente")
+    void testOpUpdateCustomer_DuplicatePhone() {
+        int id = 1;
+        when(customerRepository.opCustomerExist(id)).thenReturn(true);
+        when(customerRepository.opPhoneExistsInOther("3109876543", id)).thenReturn(true);
+
+        assertThrows(excDuplicateDataException.class, () -> customerService.opUpdateCustomer(
+                id, "Ana Gómez", "3109876543", "ana@gmail.com", "active"
+        ));
+
+        verify(customerRepository, never()).opUpdateCustomer(any(clsCustomer.class));
+    }
 }
 
