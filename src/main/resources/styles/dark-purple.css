@@ -1,0 +1,244 @@
+.root {
+    -fx-font-family: "Segoe UI", "System UI", sans-serif;
+    -fx-font-size: 13px;
+}
+
+.tab-pane .tab-header-area {
+    -fx-background-color: #12121a;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #1a1a26;
+    -fx-background-radius: 6 6 0 0;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #7c3aed;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #f3f4f6;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.table-view .column-header {
+    -fx-background-color: #2d2d3d;
+    -fx-text-fill: #f3f4f6;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: #1a1a26;
+    -fx-text-fill: #f3f4f6;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #12121a;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: #7c3aed;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.titled-pane > .title {
+    -fx-background-color: #2d2d3d;
+    -fx-text-fill: #a78bfa;
+}
+
+.titled-pane > .content {
+    -fx-background-color: #12121a;
+}
+
+
+
+.combo-box {
+    -fx-background-color: #1a1a26;
+    -fx-border-color: #2d2d3d;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: #1a1a26;
+    -fx-text-fill: #f3f4f6;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #7c3aed;
+    -fx-text-fill: white;
+}
+
+
+
+/* ===== INICIO DE SESIÓN KIA ===== */
+
+.login-root {
+    -fx-background-color: #101018;
+}
+
+.login-card {
+    -fx-background-color: #1c1c2a;
+    -fx-background-radius: 16;
+    -fx-border-color: #39334f;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+}
+
+.login-title {
+    -fx-text-fill: #f4f0ff;
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+
+.login-subtitle {
+    -fx-text-fill: #afa6c2;
+    -fx-font-size: 13px;
+}
+
+.login-field {
+    -fx-background-color: #29283a;
+    -fx-text-fill: #ffffff;
+    -fx-prompt-text-fill: #aaa3bc;
+    -fx-border-color: #59516c;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 10 12;
+    -fx-font-size: 13px;
+}
+
+.login-field:focused {
+    -fx-border-color: #a78bfa;
+    -fx-border-width: 2;
+}
+
+.login-primary {
+    -fx-background-color: #7653b8;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.login-primary:hover {
+    -fx-background-color: #8b5cf6;
+}
+
+.login-secondary {
+    -fx-background-color: transparent;
+    -fx-text-fill: #d9c6ff;
+    -fx-border-color: #7653b8;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.login-secondary:hover {
+    -fx-background-color: #302446;
+}
+
+.login-error {
+    -fx-text-fill: #ff7777;
+    -fx-font-size: 12px;
+}
+
+
+/* =========================================
+   BOTÓN CERRAR SESIÓN
+   ========================================= */
+
+.kia-logout {
+    -fx-background-color: #7653b8;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+
+.kia-logout:hover {
+    -fx-background-color: #8b5cf6;
+}
+
+
+/* =========================================
+   VENTANAS EMERGENTES KIA
+   ========================================= */
+
+/* Fondo principal */
+.dialog-pane.kia-dialog {
+    -fx-background-color: #1c1c2a;
+    -fx-border-color: #7653b8;
+    -fx-border-width: 1;
+}
+
+/* Encabezado */
+.kia-dialog .header-panel {
+    -fx-background-color: #252536;
+}
+
+.kia-dialog .header-panel .label {
+    -fx-text-fill: #c4a4ff;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+/* Textos */
+.kia-dialog .content.label,
+.kia-dialog .label {
+    -fx-text-fill: #f4f0ff;
+}
+
+/* Campos de texto */
+.kia-dialog .text-field {
+    -fx-background-color: #29283a;
+    -fx-text-fill: #ffffff;
+    -fx-prompt-text-fill: #aaa3bc;
+    -fx-border-color: #59516c;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 9;
+}
+
+.kia-dialog .text-field:focused {
+    -fx-border-color: #a78bfa;
+    -fx-border-width: 2;
+}
+
+/* Área inferior */
+.kia-dialog .button-bar {
+    -fx-background-color: #1c1c2a;
+}
+
+/* Botones */
+.kia-dialog .button {
+    -fx-background-color: #7653b8;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-padding: 9 18;
+    -fx-cursor: hand;
+}
+
+.kia-dialog .button:hover {
+    -fx-background-color: #8b5cf6;
+}
+
+/* Área donde se muestra el código */
+.kia-dialog .text-area {
+    -fx-text-fill: white;
+    -fx-control-inner-background: #29283a;
+    -fx-background-color: #29283a;
+    -fx-border-color: #59516c;
+}
+
+.kia-dialog .text-area .content {
+    -fx-background-color: #29283a;
+}

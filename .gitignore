@@ -1,0 +1,79 @@
+# --- Archivos de Agentes e Instrucciones de IA ---
+AGENTS.md
+
+# --- Archivos de herramientas de análisis ---
+repomix-output.md
+
+# --- Maven / Compilación ---
+/target/
+/build/
+/dist/
+*.class
+*.war
+*.ear
+*.nar
+*.hprof
+release.properties
+dependency-reduced-pom.xml
+.mvn/timing.properties
+!.mvn/wrapper/maven-wrapper.jar
+
+# --- JavaFX / Empaquetado ---
+*.jpackage/
+/captain/
+out/
+
+# --- NetBeans ---
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/dist/
+.nb-gradle/
+nbactions.xml
+
+# --- IntelliJ IDEA ---
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# --- Eclipse ---
+.settings/
+.classpath
+.project
+
+# --- Visual Studio Code ---
+.vscode/
+
+# --- Archivos del Sistema Operativo ---
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# --- Logs y Temporales ---
+*.log
+logs/
+hs_err_pid*
+*.tmp
+*.bak
+*.swp
+
+# --- Variables de entorno y credenciales locales ---
+.env
+.env.*
+*.env.local
+*.jks
+*.p12
+*.pem
+*.key
+/repomix-output.xml
